@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// The single entity in Task designer. Self-similar: a task with no parent is a
+/// root task. Composition is modeled by the self-relation; sequence (arrows) is
+/// stored as an array of target task ids in `seqNext`.
+model Task {
+  id         String   @id @default(cuid())
+  name       String   @default("Sin nombre")
+  status     String   @default("pendiente")
+  favorite   Boolean  @default(false)
+  modifiedAt BigInt    @map("modified_at")
+  parentId   String?  @map("parent_id")
+  parent     Task?    @relation("TaskChildren", fields: [parentId], references: [id], onDelete: Cascade)
+  children   Task[]   @relation("TaskChildren")
+  seqNext    String[] @map("seq_next")
+  x          Float    @default(60)
+  y          Float    @default(60)
+  collapsed  Boolean  @default(false)
+  minW       Float?   @map("min_w")
+  minH       Float?   @map("min_h")
+  nameHtml   String?  @map("name_html")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([parentId])
+  @@map("tasks")
+}
