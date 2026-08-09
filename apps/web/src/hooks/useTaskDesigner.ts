@@ -481,22 +481,8 @@ export function useTaskDesigner(): TaskDesigner {
     [snapshot, updateTask, stopEditName],
   );
 
-  const onNameKeyDown = useCallback(
-    (id: string, e: React.KeyboardEvent) => {
-      if (e.key !== "Enter" && e.key !== "Escape") return;
-      e.stopPropagation();
-      e.preventDefault();
-      const el = e.currentTarget as HTMLElement;
-      if (el && el.isContentEditable) commitNameHtml(id, el);
-      else stopEditName();
-    },
-    [commitNameHtml, stopEditName],
-  );
-
-  const onNameContextMenu = useCallback(
-    (id: string, e: React.MouseEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
+  const openLinkDialogForSelection = useCallback(
+    (id: string) => {
       const sel = window.getSelection();
       if (!sel || sel.isCollapsed) return;
       extRef.current.linkRange = sel.getRangeAt(0).cloneRange();
@@ -512,6 +498,33 @@ export function useTaskDesigner(): TaskDesigner {
       setState({ linkDialog: { taskId: id, text: sel.toString(), url: existing } });
     },
     [setState],
+  );
+
+  const onNameKeyDown = useCallback(
+    (id: string, e: React.KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.stopPropagation();
+        e.preventDefault();
+        openLinkDialogForSelection(id);
+        return;
+      }
+      if (e.key !== "Enter" && e.key !== "Escape") return;
+      e.stopPropagation();
+      e.preventDefault();
+      const el = e.currentTarget as HTMLElement;
+      if (el && el.isContentEditable) commitNameHtml(id, el);
+      else stopEditName();
+    },
+    [commitNameHtml, stopEditName, openLinkDialogForSelection],
+  );
+
+  const onNameContextMenu = useCallback(
+    (id: string, e: React.MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openLinkDialogForSelection(id);
+    },
+    [openLinkDialogForSelection],
   );
 
   const restoreLinkRange = () => {

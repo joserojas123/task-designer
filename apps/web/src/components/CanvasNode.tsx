@@ -109,6 +109,7 @@ export function CanvasNode({ app, view }: { app: TaskDesigner; view: NodeView })
             onKeyDown={(e) => actions.onNameKeyDown(n.id, e)}
             onMouseDown={stop}
             onContextMenu={(e) => actions.onNameContextMenu(n.id, e)}
+            title="Selecciona texto y presiona Ctrl/Cmd + K (o clic derecho) para enlazar"
             style={{
               fontSize: 12,
               lineHeight: "16px",
