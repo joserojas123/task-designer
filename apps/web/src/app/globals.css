@@ -21,6 +21,10 @@
   a {
     color: #2563eb;
     text-decoration: underline;
+    /* Links only ever appear inside a task card's name; the card itself
+       decides the cursor (grab while draggable), not the browser's default
+       hand cursor for anchors. */
+    cursor: inherit;
   }
   a:hover {
     color: #1d4ed8;

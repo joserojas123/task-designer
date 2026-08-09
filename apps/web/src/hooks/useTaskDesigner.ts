@@ -767,6 +767,9 @@ export function useTaskDesigner(): TaskDesigner {
       const l = g().layout(stateRef.current.editingTaskId, null);
       const n = l.map[id];
       if (!n) return;
+      // Stop the browser's native link-drag/text-selection so dragging a card
+      // that has a hyperlink in its name always moves the card, not the link.
+      e.preventDefault();
       setState({
         drag: {
           type: "move",
