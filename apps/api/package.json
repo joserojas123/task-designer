@@ -3,12 +3,9 @@
   "version": "0.0.1",
   "private": true,
   "license": "UNLICENSED",
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
-  },
   "scripts": {
     "build": "nest build",
-    "predev": "prisma migrate deploy && prisma db seed",
+    "predev": "prisma migrate deploy",
     "dev": "nest start --watch",
     "postinstall": "prisma generate",
     "start": "nest start",
@@ -18,8 +15,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:reset": "prisma migrate reset --force && prisma db seed",
-    "db:seed": "prisma db seed",
+    "db:reset": "prisma migrate reset --force",
     "db:studio": "prisma studio"
   },
   "dependencies": {
@@ -45,7 +41,6 @@
     "ts-jest": "^29.2.5",
     "ts-loader": "^9.5.2",
     "tsconfig-paths": "^4.2.0",
-    "tsx": "^4.19.2",
     "typescript": "^5.7.3"
   }
 }

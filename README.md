@@ -72,11 +72,11 @@ Requiere Node ≥ 20, pnpm ≥ 9 y Docker corriendo.
    - `apps/web/.env.local` define `NEXT_PUBLIC_API_URL=http://localhost:4000/api`
      para que el frontend hable con la API en vez de usar `localStorage`.
 
-4. **Aplica las migraciones de Prisma y carga datos de ejemplo**:
+4. **Aplica las migraciones de Prisma** (el grafo arranca vacío, sin datos de
+   ejemplo):
 
    ```bash
    pnpm --filter @task-designer/api db:deploy
-   pnpm --filter @task-designer/api db:seed
    ```
 
 5. **Arranca api + web en paralelo** (Turborepo orquesta ambos):
@@ -95,7 +95,7 @@ Requiere Node ≥ 20, pnpm ≥ 9 y Docker corriendo.
 
 > Atajos útiles: `pnpm --filter @task-designer/api db:studio` abre Prisma
 > Studio; `pnpm --filter @task-designer/api db:reset` recrea la base de datos
-> desde cero y vuelve a poblarla.
+> desde cero (vacía).
 
 La API expone:
 
@@ -115,7 +115,7 @@ La API expone:
 | `pnpm build` | build de todo el monorepo |
 | `pnpm db:up` / `pnpm db:down` | PostgreSQL local |
 | `pnpm --filter @task-designer/api db:studio` | Prisma Studio |
-| `pnpm --filter @task-designer/api db:reset` | recrea la DB + seed |
+| `pnpm --filter @task-designer/api db:reset` | recrea la DB desde cero (vacía) |
 
 ## Despliegue en Vercel
 

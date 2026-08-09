@@ -51,11 +51,12 @@ _famrize_ (Next.js + NestJS/Prisma + paquete shared en monorepo pnpm/Turbo).
 - `PUT /api/tasks` reemplaza el grafo completo en una transacción, insertando
   padres antes que hijos (FK self-relation con `onDelete: Cascade`).
 - Validación con `ZodValidationPipe` + esquemas de `@task-designer/shared`.
-- Migración inicial en `prisma/migrations/`. Seed en `prisma/seed.ts`.
+- Migración inicial en `prisma/migrations/`. Sin seed: el grafo arranca vacío.
 
 ## Despliegue
 
-- **Local**: `pnpm db:up` → `db:deploy` + `db:seed` → `pnpm dev`.
+- **Local**: `pnpm db:up` → `db:deploy` → `pnpm dev`. Siempre con persistencia
+  en PostgreSQL (no hay modo "solo frontend" documentado).
 - **Vercel**: solo `apps/web` (`vercel.json` filtra el build por Turbo). Corre
   sin backend si no defines `NEXT_PUBLIC_API_URL`.
 - **Cloud del backend**: pendiente a propósito (no implementado aún).
