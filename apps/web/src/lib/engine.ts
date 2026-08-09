@@ -22,6 +22,10 @@ export const INSET_X = BAND_W + 12;
 export const LINE_H = 16;
 export const TEXT_PAD_X = 44;
 export const TEXT_PAD_Y = 11;
+/** A container's header is a single line (chevron + name, never wraps), so its
+ * box must always be at least this wide: left padding (34) + chevron (11) +
+ * gap (6) + right padding (10). Matches CanvasNode's header row exactly. */
+export const HEADER_TEXT_PAD_X = 34 + 11 + 6 + 10;
 
 export function escapeHtml(s: unknown): string {
   return String(s == null ? "" : s)
@@ -35,7 +39,11 @@ export function measureText(s: string): number {
   if (typeof document === "undefined") return (s || "").length * 6.2;
   if (!_measureCtx) {
     _measureCtx = document.createElement("canvas").getContext("2d");
-    if (_measureCtx) _measureCtx.font = "12px ui-sans-serif, system-ui, sans-serif";
+    // Match the body's actual font (Inter, via next/font) so measured widths
+    // agree with what's really rendered — a generic fallback stack measures
+    // narrower than Inter and lets long names clip by a few pixels.
+    const family = getComputedStyle(document.body).fontFamily || "ui-sans-serif, system-ui, sans-serif";
+    if (_measureCtx) _measureCtx.font = `12px ${family}`;
   }
   return _measureCtx ? _measureCtx.measureText(s || "").width : (s || "").length * 6.2;
 }
@@ -68,6 +76,13 @@ export function wrapLines(name: string, avail: number): number {
 export function leafSize(name: string): { w: number; h: number } {
   const lines = wrapLines(name, LEAF_W - TEXT_PAD_X);
   return { w: LEAF_W, h: Math.max(LEAF_H, lines * LINE_H + TEXT_PAD_Y * 2) };
+}
+
+/** Minimum width for a container's one-line header (name never wraps). A few
+ * px of slack absorb canvas-vs-DOM subpixel differences — better a hair of
+ * extra padding than clipping the name again. */
+export function headerLineWidth(name: string): number {
+  return HEADER_TEXT_PAD_X + measureText(name) + 4;
 }
 
 export function formatRelative(ts: number): string {
@@ -165,7 +180,9 @@ export class TaskGraph {
     const t = this.byId(id);
     if (!t) return { w: LEAF_W, h: LEAF_H };
     const kids = this.getChildren(id).filter((k) => k.id !== skipId);
-    if (!kids.length || t.collapsed) return leafSize(t.name);
+    if (!kids.length) return leafSize(t.name);
+    const headerW = headerLineWidth(t.name);
+    if (t.collapsed) return { w: Math.max(LEAF_W, headerW), h: HEADER_H };
     let maxR = 0;
     let maxB = 0;
     kids.forEach((k) => {
@@ -173,7 +190,7 @@ export class TaskGraph {
       maxR = Math.max(maxR, k.x + ks.w);
       maxB = Math.max(maxB, k.y + ks.h);
     });
-    return { w: Math.max(LEAF_W, maxR + INSET_X + PAD), h: HEADER_H + maxB + PAD };
+    return { w: Math.max(LEAF_W, maxR + INSET_X + PAD, headerW), h: HEADER_H + maxB + PAD };
   }
 
   sizeOfTask(id: string, skipId: MaybeId): { w: number; h: number } {
@@ -286,7 +303,9 @@ export class TaskGraph {
     const sizeOf = (id: string): { w: number; h: number } => {
       const t = byId[id];
       const kids = kidsOf[id] || [];
-      if (!kids.length || t.collapsed) return leafSize(t.name);
+      if (!kids.length) return leafSize(t.name);
+      const headerW = headerLineWidth(t.name);
+      if (t.collapsed) return { w: Math.max(LEAF_W, headerW), h: HEADER_H };
       let maxR = 0;
       let maxB = 0;
       kids.forEach((k) => {
@@ -295,7 +314,7 @@ export class TaskGraph {
         maxB = Math.max(maxB, pos[k].y + ks.h);
       });
       return {
-        w: Math.max(LEAF_W, maxR + INSET_X + PAD, t.minW || 0),
+        w: Math.max(LEAF_W, maxR + INSET_X + PAD, headerW, t.minW || 0),
         h: Math.max(HEADER_H + maxB + PAD, t.minH || 0),
       };
     };
