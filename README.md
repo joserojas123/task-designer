@@ -52,7 +52,11 @@ Requiere Node ≥ 20, pnpm ≥ 9 y Docker corriendo.
    pnpm install
    ```
 
-2. **Levanta PostgreSQL** con Docker Compose. Queda escuchando en
+2. **Abre Docker Desktop** y espera a que el motor termine de iniciar (icono
+   en la bandeja del sistema sin el indicador de "starting"). `pnpm db:up`
+   falla si el daemon de Docker no está corriendo.
+
+3. **Levanta PostgreSQL** con Docker Compose. Queda escuchando en
    `localhost:5433` (puerto distinto del 5432 por defecto, para no chocar con
    otras instancias locales):
 
@@ -60,26 +64,32 @@ Requiere Node ≥ 20, pnpm ≥ 9 y Docker corriendo.
    pnpm db:up
    ```
 
-3. **Configura las variables de entorno** copiando los ejemplos:
+   Verifica que el contenedor esté sano antes de continuar:
+
+   ```bash
+   docker ps --filter name=task-designer-postgres
+   ```
+
+4. **Configura las variables de entorno** copiando los ejemplos:
 
    ```bash
    cp apps/api/.env.example apps/api/.env
    cp apps/web/.env.example apps/web/.env.local
    ```
 
-   - `apps/api/.env` ya viene apuntando al Postgres del paso 2
+   - `apps/api/.env` ya viene apuntando al Postgres del paso 3
      (`DATABASE_URL`), con `PORT=4000` y `CORS_ORIGIN=http://localhost:3000`.
    - `apps/web/.env.local` define `NEXT_PUBLIC_API_URL=http://localhost:4000/api`
      para que el frontend hable con la API en vez de usar `localStorage`.
 
-4. **Aplica las migraciones de Prisma** (el grafo arranca vacío, sin datos de
+5. **Aplica las migraciones de Prisma** (el grafo arranca vacío, sin datos de
    ejemplo):
 
    ```bash
    pnpm --filter @task-designer/api db:deploy
    ```
 
-5. **Arranca api + web en paralelo** (Turborepo orquesta ambos):
+6. **Arranca api + web en paralelo** (Turborepo orquesta ambos):
 
    ```bash
    pnpm dev
@@ -89,9 +99,10 @@ Requiere Node ≥ 20, pnpm ≥ 9 y Docker corriendo.
    - API → http://localhost:4000/api
    - Healthcheck → http://localhost:4000/api/health
 
-6. **Para detener todo**: `Ctrl+C` en el proceso de `pnpm dev` y luego
+7. **Para detener todo**: `Ctrl+C` en el proceso de `pnpm dev`, luego
    `pnpm db:down` para apagar el contenedor de Postgres (los datos persisten
-   en el volumen `postgres_data` entre reinicios).
+   en el volumen `postgres_data` entre reinicios), y finalmente puedes cerrar
+   Docker Desktop.
 
 > Atajos útiles: `pnpm --filter @task-designer/api db:studio` abre Prisma
 > Studio; `pnpm --filter @task-designer/api db:reset` recrea la base de datos
