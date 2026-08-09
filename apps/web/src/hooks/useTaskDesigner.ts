@@ -1020,6 +1020,9 @@ export function useTaskDesigner(): TaskDesigner {
         }
       }
       setState({ drag: null });
+    } else if (drag.type === "resize") {
+      const relaxed = g().relaxOverlaps();
+      setState(relaxed ? { tasks: relaxed, drag: null } : { drag: null });
     } else {
       setState({ drag: null, pressedId: null });
     }
