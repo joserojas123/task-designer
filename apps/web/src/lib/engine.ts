@@ -244,7 +244,7 @@ export class TaskGraph {
     const sibs = this.getChildren(parentId)
       .filter((k) => k.id !== id)
       .map((k) => ({ x: k.x, y: k.y, ...this.sizeOfTask(k.id, id) }));
-    const px = x;
+    let px = x;
     let py = y;
     for (let i = 0; i < 60; i++) {
       const hit = sibs.find(
@@ -255,7 +255,12 @@ export class TaskGraph {
           py + size.h + GAP > sb.y,
       );
       if (!hit) break;
-      py = hit.y + hit.h + GAP;
+      // Push along whichever axis needs less movement to clear the obstacle,
+      // instead of always dropping down.
+      const pushDown = hit.y + hit.h + GAP - py;
+      const pushRight = hit.x + hit.w + GAP - px;
+      if (pushRight < pushDown) px = hit.x + hit.w + GAP;
+      else py = hit.y + hit.h + GAP;
     }
     return { x: px, y: py };
   }
@@ -314,7 +319,12 @@ export class TaskGraph {
                   it.y + it.h + GAP > sb.y,
               );
             if (!hit) break;
-            it.y = hit.y + hit.h + GAP;
+            // Push along whichever axis needs less movement to clear the obstacle,
+            // instead of always dropping down.
+            const pushDown = hit.y + hit.h + GAP - it.y;
+            const pushRight = hit.x + hit.w + GAP - it.x;
+            if (pushRight < pushDown) it.x = hit.x + hit.w + GAP;
+            else it.y = hit.y + hit.h + GAP;
             pos[it.id] = { x: it.x, y: it.y };
             changed = true;
             moved = true;
