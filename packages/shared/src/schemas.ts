@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { TASK_STATUSES } from "./status";
+import { sanitizeNameHtml } from "./nameHtml";
 
 export const taskStatusSchema = z.enum(TASK_STATUSES);
 
@@ -16,7 +17,11 @@ export const taskSchema = z.object({
   collapsed: z.boolean(),
   minW: z.number().nullable().optional(),
   minH: z.number().nullable().optional(),
-  nameHtml: z.string().nullable().optional(),
+  nameHtml: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((v) => sanitizeNameHtml(v)),
 });
 
 export const syncTasksSchema = z.object({

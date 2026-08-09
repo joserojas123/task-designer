@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Task, TaskStatus } from "@task-designer/shared";
+import { sanitizeNameHtml, type Task, type TaskStatus } from "@task-designer/shared";
 import {
   HEADER_H,
   INSET_X,
@@ -473,7 +473,7 @@ export function useTaskDesigner(): TaskDesigner {
       snapshot("name:" + id);
       updateTask(id, {
         name: text || "Sin nombre",
-        nameHtml: /<a /i.test(html) ? html : null,
+        nameHtml: sanitizeNameHtml(html),
         modifiedAt: Date.now(),
       });
       stopEditName();
