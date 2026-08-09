@@ -1,6 +1,6 @@
 ---
 name: revisor-de-cambios
-description: Resume en español los cambios pendientes (git diff) en task-designer y propone un mensaje de commit corto con el mismo estilo del historial del repo. Actívala cuando el usuario diga cosas como "revisa mis cambios", "dame la descripción para el commit", "¿qué cambié?" — y también de forma proactiva, sin que lo pidan, justo después de terminar cualquier modificación de código en este repositorio, antes de reportar la tarea como lista.
+description: Resume en español los cambios pendientes (git diff) en task-designer y propone un mensaje de commit corto con el mismo estilo del historial del repo. Actívala cuando el usuario diga cosas como "revisa mis cambios", "dame la descripción para el commit", "¿qué cambié?" — y OBLIGATORIAMENTE de forma proactiva, sin que lo pidan, justo después de terminar cualquier modificación de código en este repositorio (un fix, una feature, un ajuste chico, lo que sea), antes de decir que la tarea está lista. Esta skill es un paso fijo del flujo de trabajo en este repo, no una utilidad opcional — úsala siempre que el diff de trabajo cambió.
 ---
 
 # Revisor de cambios (task-designer)
@@ -8,6 +8,10 @@ description: Resume en español los cambios pendientes (git diff) en task-design
 Describe qué cambió y propone el mensaje de commit. No es una revisión de
 calidad ni busca bugs — solo traduce el diff a una descripción legible y a
 un mensaje de commit, en el estilo real de este repo.
+
+Es un paso fijo del flujo: en este repo, ninguna modificación de código se
+considera terminada hasta que esta skill corrió y entregó las dos partes del
+punto 4 (resumen + mensaje de commit).
 
 ## 1. Reunir el diff
 
@@ -42,8 +46,24 @@ Formato, según el estilo real del historial de este repo (`git log --oneline`):
   el mismo turno. Esta skill prepara la descripción; comitear es una acción
   del usuario o un paso separado.
 
+## 4. Formato de salida
+
+Entrega siempre las dos partes, en este orden y claramente separadas — no
+mezcles el resumen con el mensaje de commit ni omitas ninguna:
+
+```
+**Resumen:** <qué cambió y, si no es obvio, por qué — 1 a 3 frases>
+
+**Mensaje de commit:**
+<línea corta imperativa>
+
+<cuerpo opcional, solo si hay un "por qué" no obvio>
+```
+
 ## Activación proactiva
 
-Después de terminar cualquier modificación de código en este repositorio
-(no solo cuando el usuario lo pide con esas palabras), resume el cambio y
-propone el mensaje de commit antes de decir que la tarea está lista.
+Esta skill corre SIEMPRE después de terminar cualquier modificación de
+código en este repositorio — no es opcional ni depende de que el usuario la
+pida con esas palabras exactas. Antes de decir que una tarea está lista,
+corre el paso 1 sobre el diff resultante y entrega el formato del paso 4. Si
+el diff terminó vacío (nada quedó modificado), no hace falta invocarla.
