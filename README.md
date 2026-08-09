@@ -39,27 +39,6 @@ vercel.json            — despliegue del frontend
 - Node ≥ 20 · pnpm ≥ 9
 - Docker (solo para el backend con base de datos)
 
-## Puesta en marcha
-
-```bash
-pnpm install
-```
-
-### Opción A — solo frontend (rápido)
-
-El frontend funciona **sin backend**: las tareas se guardan en `localStorage`.
-No definas `NEXT_PUBLIC_API_URL`.
-
-```bash
-pnpm --filter @task-designer/web dev
-# http://localhost:3000
-```
-
-### Opción B — full-stack (con persistencia en PostgreSQL)
-
-Ver la sección [Despliegue en local](#despliegue-en-local) más abajo para el
-paso a paso detallado.
-
 ## Despliegue en local
 
 Requiere Node ≥ 20, pnpm ≥ 9 y Docker corriendo.
