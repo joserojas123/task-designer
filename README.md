@@ -99,14 +99,36 @@ Requiere Node ≥ 20, pnpm ≥ 9 y Docker corriendo.
    - API → http://localhost:4000/api
    - Healthcheck → http://localhost:4000/api/health
 
-7. **Para detener todo**: `Ctrl+C` en el proceso de `pnpm dev`, luego
+7. **Inspecciona la base de datos** (opcional). Postgres no habla HTTP, así
+   que no puedes visitar `http://localhost:5433/` en el navegador — usa uno
+   de estos dos caminos:
+
+   - **Prisma Studio** (UI web, la forma más simple):
+
+     ```bash
+     pnpm --filter @task-designer/api db:studio
+     ```
+
+     Abre una interfaz en `http://localhost:5555` (Studio corre como una app
+     aparte que traduce las consultas; no es Postgres respondiendo HTTP).
+
+   - **Un cliente de base de datos** (TablePlus, DBeaver, pgAdmin, `psql`),
+     conectando con la cadena de conexión de `apps/api/.env`:
+
+     ```
+     postgresql://taskdesigner:taskdesigner@localhost:5433/taskdesigner?schema=public
+     ```
+
+     o por campos separados: host `localhost`, puerto `5433`, usuario y
+     contraseña `taskdesigner`, base de datos `taskdesigner`.
+
+8. **Para detener todo**: `Ctrl+C` en el proceso de `pnpm dev`, luego
    `pnpm db:down` para apagar el contenedor de Postgres (los datos persisten
    en el volumen `postgres_data` entre reinicios), y finalmente puedes cerrar
    Docker Desktop.
 
-> Atajos útiles: `pnpm --filter @task-designer/api db:studio` abre Prisma
-> Studio; `pnpm --filter @task-designer/api db:reset` recrea la base de datos
-> desde cero (vacía).
+> Atajo útil: `pnpm --filter @task-designer/api db:reset` recrea la base de
+> datos desde cero (vacía).
 
 La API expone:
 
