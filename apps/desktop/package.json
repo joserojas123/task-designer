@@ -22,7 +22,8 @@
     "files": ["main.js", "package.json"],
     "extraResources": [{ "from": "../web/out", "to": "web-out" }],
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "assets/icon.ico"
     }
   }
 }
