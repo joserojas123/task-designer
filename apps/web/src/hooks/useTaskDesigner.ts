@@ -169,6 +169,7 @@ export interface Actions {
   commitNameHtml: (id: string, el: HTMLElement) => void;
   onNameContextMenu: (id: string, e: React.MouseEvent) => void;
   onNameKeyDown: (id: string, e: React.KeyboardEvent) => void;
+  onNamePaste: (e: React.ClipboardEvent) => void;
   applyLink: () => void;
   removeLinkFromSelection: () => void;
   cancelLinkDialog: () => void;
@@ -499,6 +500,18 @@ export function useTaskDesigner(): TaskDesigner {
     },
     [setState],
   );
+
+  // The name field only ever gets a hyperlink through the explicit Ctrl+K /
+  // right-click dialog. Left to the browser's default paste, rich clipboard
+  // content (spans, <br>, inline styles from copied web text) lands in the
+  // contentEditable as real markup that sanitizeNameHtml then has to escape,
+  // showing the raw tags as visible text. Forcing plain text on paste avoids
+  // that class of bug entirely.
+  const onNamePaste = useCallback((e: React.ClipboardEvent) => {
+    e.preventDefault();
+    const text = e.clipboardData.getData("text/plain");
+    document.execCommand("insertText", false, text);
+  }, []);
 
   const onNameKeyDown = useCallback(
     (id: string, e: React.KeyboardEvent) => {
@@ -1174,6 +1187,7 @@ export function useTaskDesigner(): TaskDesigner {
     commitNameHtml,
     onNameContextMenu,
     onNameKeyDown,
+    onNamePaste,
     applyLink,
     removeLinkFromSelection,
     cancelLinkDialog,

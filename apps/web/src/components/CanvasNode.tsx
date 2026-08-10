@@ -107,6 +107,7 @@ export function CanvasNode({ app, view }: { app: TaskDesigner; view: NodeView })
               if (!state.linkDialog) actions.commitNameHtml(n.id, e.currentTarget);
             }}
             onKeyDown={(e) => actions.onNameKeyDown(n.id, e)}
+            onPaste={actions.onNamePaste}
             onMouseDown={stop}
             onContextMenu={(e) => actions.onNameContextMenu(n.id, e)}
             title="Selecciona texto y presiona Ctrl/Cmd + K (o clic derecho) para enlazar"
