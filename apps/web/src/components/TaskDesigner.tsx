@@ -181,11 +181,7 @@ export function TaskDesigner() {
                 <div style={{ fontSize: 10, color: "#b0b0aa", padding: "3px 12px 5px" }}>
                   Bloqueada por: {blockers(menu.id).join(", ")}
                 </div>
-              ) : menuAutoActive ? (
-                <div style={{ fontSize: 10, color: "#b0b0aa", padding: "3px 12px 5px" }}>
-                  En progreso por: {activeChildren(menu.id).join(", ")}
-                </div>
-              ) : (
+              ) : menuAutoActive ? null : (
                 <>
                   <div style={{ fontSize: 10, color: "#b0b0aa", padding: "3px 12px 5px" }}>
                     Estado
