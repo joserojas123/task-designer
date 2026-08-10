@@ -9,7 +9,9 @@
     "format": "prettier --write \"**/*.{ts,tsx,json,yaml,md}\"",
     "postinstall": "pnpm --filter @task-designer/shared build",
     "db:up": "docker-compose -f docker-compose.dev.yml up -d",
-    "db:down": "docker-compose -f docker-compose.dev.yml down"
+    "db:down": "docker-compose -f docker-compose.dev.yml down",
+    "desktop:dev": "pnpm --filter @task-designer/desktop dev",
+    "desktop:build": "pnpm --filter @task-designer/desktop build"
   },
   "devDependencies": {
     "prettier": "^3.5.3",
