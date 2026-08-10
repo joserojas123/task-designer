@@ -17,7 +17,7 @@ export function TaskDesigner() {
   const app = useTaskDesigner();
   const { state, graph, actions } = app;
 
-  const { eff, blockers, canComplete } = graph.statusResolver();
+  const { eff, blockers, canComplete, activeChildren } = graph.statusResolver();
   const menu = state.contextMenu;
 
   const confirmName =
@@ -28,8 +28,13 @@ export function TaskDesigner() {
   const menuBlocked =
     menu?.type === "task" && menu.id ? blockers(menu.id).length > 0 : false;
 
-  const statusOptions =
+  const menuAutoActive =
     menu?.type === "task" && menu.id && !menuBlocked
+      ? activeChildren(menu.id).length > 0
+      : false;
+
+  const statusOptions =
+    menu?.type === "task" && menu.id && !menuBlocked && !menuAutoActive
       ? STATUS_ORDER.filter(
           (v) =>
             v !== eff(menu.id!) &&
@@ -175,6 +180,10 @@ export function TaskDesigner() {
               {menuBlocked ? (
                 <div style={{ fontSize: 10, color: "#b0b0aa", padding: "3px 12px 5px" }}>
                   Bloqueada por: {blockers(menu.id).join(", ")}
+                </div>
+              ) : menuAutoActive ? (
+                <div style={{ fontSize: 10, color: "#b0b0aa", padding: "3px 12px 5px" }}>
+                  En progreso por: {activeChildren(menu.id).join(", ")}
                 </div>
               ) : (
                 <>

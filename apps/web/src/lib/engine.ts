@@ -378,9 +378,17 @@ export class TaskGraph {
       if (visiting.has(id)) return t.status;
       visiting.add(id);
       const ps = preds[id] || [];
-      const r: TaskStatus = ps.some((p) => eff(p) !== "completada")
-        ? "bloqueada"
-        : t.status;
+      let r: TaskStatus;
+      if (ps.some((p) => eff(p) !== "completada")) {
+        r = "bloqueada";
+      } else {
+        // A container reflects its most active child: any nested task still
+        // en_progreso means the parent reads as en_progreso too, even if its
+        // own stored status says otherwise (e.g. it was completed and a
+        // child got reopened later).
+        const hasActiveChild = this.getChildren(id).some((k) => eff(k.id) === "en_progreso");
+        r = hasActiveChild ? "en_progreso" : t.status;
+      }
       visiting.delete(id);
       memo[id] = r;
       return r;
@@ -391,7 +399,11 @@ export class TaskGraph {
         .map((p) => this.byId(p)!.name);
     const canComplete = (id: string): boolean =>
       [...this.descendantsOf(id)].every((d) => d === id || eff(d) === "completada");
-    return { eff, blockers, canComplete };
+    const activeChildren = (id: string): string[] =>
+      this.getChildren(id)
+        .filter((k) => eff(k.id) === "en_progreso")
+        .map((k) => k.name);
+    return { eff, blockers, canComplete, activeChildren };
   }
 
   /* ── Sequence linking rules ──────────────────────────────────────────── */

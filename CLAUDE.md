@@ -36,7 +36,11 @@ _famrize_ (Next.js + NestJS/Prisma + paquete shared en monorepo pnpm/Turbo).
 ## Reglas del modelo (derivadas, no almacenadas)
 
 - **Estado efectivo**: si alguna predecesora (por `seqNext`) no está
-  `completada`, la tarea se muestra `bloqueada`. Ver `statusResolver()`.
+  `completada`, la tarea se muestra `bloqueada`. Si no está bloqueada y
+  alguna hija está `en_progreso`, la tarea contenedora también se muestra
+  `en_progreso` (aunque su propio estado guardado diga otra cosa) y, mientras
+  eso pase, no se puede cambiar su estado manualmente (`setStatus` lo
+  rechaza; el menú contextual no muestra opciones). Ver `statusResolver()`.
 - **Completar**: solo si todas las descendientes están completas (`canComplete`).
 - **Enlazar** (`canLink`): no con un ancestro, ni con una descendiente, ni
   cerrando un ciclo.

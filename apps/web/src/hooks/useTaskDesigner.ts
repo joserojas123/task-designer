@@ -406,9 +406,10 @@ export function useTaskDesigner(): TaskDesigner {
   const setStatus = useCallback(
     (id: string, status: TaskStatus): boolean => {
       const graph = g();
-      const { eff } = graph.statusResolver();
+      const { eff, activeChildren } = graph.statusResolver();
       const preds = graph.tasks.filter((t) => (t.seqNext || []).includes(id));
       if (preds.some((p) => eff(p.id) !== "completada")) return false;
+      if (activeChildren(id).length > 0) return false;
       if (
         status === "completada" &&
         [...graph.descendantsOf(id)].some((d) => d !== id && eff(d) !== "completada")
