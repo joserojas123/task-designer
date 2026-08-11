@@ -108,7 +108,7 @@ export function HomeScreen({ app }: { app: TaskDesigner }) {
           flex: 1,
           overflow: "hidden",
           display: "grid",
-          gridTemplateColumns: narrow ? "1fr" : "1fr 2fr",
+          gridTemplateColumns: narrow ? "1fr" : "1fr 1fr",
           gap: 20,
           padding: padGrid,
           overflowY: narrow ? "auto" : "hidden",
